@@ -57,6 +57,9 @@ public sealed class ScanResult
     public int AutoIndex = -1;
 
     public CardSelectBuilder? Selection;
+#if FORESTCRAFT
+    public RewardsSet? ParentRewards;
+#endif
 
     /// <summary>Auto: a click the real UI needs and the host does not have (it is not counted as a host auto step).</summary>
     public bool UiOnly;
@@ -168,10 +171,12 @@ public sealed class Scanner
             _selection = null;
             SelectionCapture.PruneForRun(run);
             AsyncActivityTracker.Clear();
+#if !FORESTCRAFT
             if (!fromHook)
             {
                 DrawKnowledgeTracker.ResetTransientState();
             }
+#endif
         }
         return Context;
     }
@@ -181,6 +186,9 @@ public sealed class Scanner
         ScanResult r = _result;
         r.AutoIndex = -1;
         r.Selection = null;
+#if FORESTCRAFT
+        r.ParentRewards = null;
+#endif
         r.UiOnly = false;
         r.MapPeek = false;
         r.Note = "";
@@ -195,7 +203,9 @@ public sealed class Scanner
                 _selection = null;
                 SelectionCapture.PruneForRun(null);
                 AsyncActivityTracker.Clear();
+#if !FORESTCRAFT
                 DrawKnowledgeTracker.ResetTransientState();
+#endif
             }
             else
             {
@@ -381,12 +391,19 @@ public sealed class Scanner
                 return false;
             }
             r.MapPeek = top is NRewardsScreen mapRw && !rm.RewardsSetSynchronizer.IsRewardsSetCompleted(mapRw._rewardsSet);
+#if FORESTCRAFT
+            if (top is NRewardsScreen prior && SelectionHistory.OpenedMap(prior._rewardsSet))
+                r.MapPeek = false;
+#endif
             return RoomDecisions.Map(run, _map, _d);
         }
 
         if (top is NRewardsScreen rw)
         {
             RewardsSet set = rw._rewardsSet;
+#if FORESTCRAFT
+            SelectionHistory.Returned(set);
+#endif
             bool completed = rm.RewardsSetSynchronizer.IsRewardsSetCompleted(set);
             if ((completed && !rw._isTerminal) || !Quiet(rm) || AsyncActivityTracker.HasPendingRewardInSet(set))
             {
@@ -553,6 +570,9 @@ public sealed class Scanner
                         if (x is CardReward cr && ReferenceEquals(cr._currentlyShownScreen, screen))
                         {
                             reward = cr;
+#if FORESTCRAFT
+                            r.ParentRewards = rs._rewardsSet;
+#endif
                         }
                     }
                 }

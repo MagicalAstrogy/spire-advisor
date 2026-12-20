@@ -8,7 +8,11 @@ using MegaCrit.Sts2.Core.Models;
 using SpireAdvisor.Game;
 using SpireHost.Driver;
 using SpireHost.Driver.Combat;
+#if FORESTCRAFT
+using ObsEncoder = SpireAdvisor.Advisor.FrameSource;
+#else
 using SpireHost.Obs.Encoding;
+#endif
 
 namespace SpireAdvisor.Decisions;
 
@@ -23,6 +27,9 @@ public static class CandidateList
 {
     public static List<CardModel> Rebuild(SelectionPrompt p)
     {
+#if FORESTCRAFT
+        if (p.DirectEvolution) return p.GivenCards!.ToList();
+#endif
         Player player = p.Player;
         switch (p.InnerEntry)
         {
@@ -548,6 +555,14 @@ public sealed class CardSelectBuilder
         {
             d.Add(Verb.Cancel, seat);
         }
+#if FORESTCRAFT
+        // R3 scores "confirm zero" and "leave" separately even when both dismiss
+        // the same optional hand or pile selection in the client.
+        else if (k == 0 && _rules.ZeroAllowed && Prompt.HasPrefs && Prompt.Prefs.Cancelable)
+        {
+            d.Add(Verb.Cancel, seat);
+        }
+#endif
         if (d.Actions.Count == 0 && k > 0)
         {
             d.Add(Verb.ConfirmSelection, seat);

@@ -52,6 +52,28 @@ public static class UiLocator
         IOverlayScreen? top = NOverlayStack.Instance?.Peek();
         Node? topNode = top as Node;
         bool topValid = topNode != null && GodotObject.IsInstanceValid(topNode);
+#if FORESTCRAFT
+        if (a.Payload is CombatOption sv)
+        {
+            switch (sv.Choice.Kind)
+            {
+                case Forestcraft.Obs.ActionKind.ClickAmulet:
+                    if (NCombatRoom.Instance is { } combat)
+                        Add(into, Assist.FindAll<MegaCrit.Sts2.Core.Nodes.Orbs.NOrb>(combat)
+                            .FirstOrDefault(o => ReferenceEquals(o.Model, sv.Choice.A) && o.IsVisibleInTree()), 0);
+                    return;
+                case Forestcraft.Obs.ActionKind.RightClickRelic:
+                    if (NRun.Instance?.GlobalUi?.RelicInventory is { } relics)
+                        Add(into, Assist.FindAll<MegaCrit.Sts2.Core.Nodes.Relics.NRelic>(relics)
+                            .FirstOrDefault(r => ReferenceEquals(r.Model, sv.Choice.A) && r.IsVisibleInTree()), 0);
+                    return;
+                case Forestcraft.Obs.ActionKind.RightClickPower:
+                    Add(into, CreatureNode(a.Source), 0);
+                    Add(into, CreatureNode(a.Target), 1);
+                    return;
+            }
+        }
+#endif
         switch (a.Verb)
         {
             case Verb.PlayCard:
@@ -190,6 +212,9 @@ public static class UiLocator
     private static void CardSelect(LegalAction a, CardSelectKind selKind, IReadOnlyCollection<CardModel> picked, CardSelectBuilder? b, IOverlayScreen? top, List<UiTarget> into)
     {
         bool handMode = selKind is CardSelectKind.Hand or CardSelectKind.HandDiscard or CardSelectKind.HandUpgrade;
+#if FORESTCRAFT
+        if (a.Verb == Verb.Cancel && !SelectionRules.IsDeckKind(selKind) && b?.Context.CanSkip == true) a.Verb = Verb.Skip;
+#endif
         NPlayerHand? hand = NPlayerHand.Instance;
         if (hand != null && !GodotObject.IsInstanceValid(hand))
         {

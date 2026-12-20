@@ -1,0 +1,16 @@
+{
+  "id": "SpireAdvisorForestcraft",
+  "name": "SpireAdvisor · Shadowverse",
+  "author": "SpireAdvisor contributors",
+  "description": "Offline Shadowverse Forestcraft C40 and Runecraft v36 recommendations for solo runs. Includes a Forestcraft run-clear estimate at noncombat choices. F9 single step and F10 auto-play are optional. No network or external runtime.",
+  "version": "1.6.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [
+    { "id": "shadowversebydmod", "min_version": "1.6.9" },
+    { "id": "STS2-RitsuLib", "min_version": "0.6.18" },
+    { "id": "MinionLib", "min_version": "0.7.1" }
+  ],
+  "affects_gameplay": false,
+  "min_game_version": "0.115.0"
+}

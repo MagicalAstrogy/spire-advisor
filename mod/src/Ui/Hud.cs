@@ -81,8 +81,13 @@ public sealed class Hud : IDisposable
     private bool _warningSevere;
     private readonly Label _status;
     private readonly HFlowContainer _actionBar;
-    private readonly Button[] _actionBtns = new Button[3];
-    private readonly Action?[] _actionHandlers = new Action?[3];
+#if FORESTCRAFT
+    private const int ActionSlots = 4;
+#else
+    private const int ActionSlots = 3;
+#endif
+    private readonly Button[] _actionBtns = new Button[ActionSlots];
+    private readonly Action?[] _actionHandlers = new Action?[ActionSlots];
     private string _actionSignature = "";
     private readonly ScrollContainer _rowsScroll;
     private readonly VBoxContainer _rows;
@@ -210,6 +215,9 @@ public sealed class Hud : IDisposable
         metrics.AddThemeConstantOverride("v_separation", (int)(2 * _scale));
         _expandedRoot.AddChild(metrics);
         _win = MakeLabel(metrics, "", 18, Cream, bold: true);
+#if FORESTCRAFT
+        _win.Visible = false;
+#endif
         _value = MakeLabel(metrics, "", 15, Cream);
         _hp = MakeLabel(metrics, "", 15, Cream);
         _floors = MakeLabel(metrics, "", 15, Cream);
@@ -687,20 +695,44 @@ public sealed class Hud : IDisposable
 
     public static Color WinColor(double p) => p >= 0.6 ? Good : p >= 0.3 ? Mid : Bad;
 
+#if FORESTCRAFT
+    private string _backend = "";
+    private bool _previousEstimate;
+    internal void SetRunMetrics(double? estimate, bool previous, double? ms)
+    {
+        _previousEstimate = previous;
+        SetMetrics(estimate, null, null, null, ms);
+    }
+    internal void SetBackend(string name) { _backend = name; UpdateMiniWinLabel(); }
+#endif
+
     private void UpdateMiniWinLabel()
     {
         bool zh = SpireAdvisor.Decisions.Labels.Chinese;
+#if FORESTCRAFT
+        _miniWin.Text = _lastPwin.HasValue
+            ? (_previousEstimate ? (zh ? "上次 " : "Last ") : (zh ? "通关 " : "Clear ")) + (_lastPwin.Value * 100).ToString("0.0") + "%"
+            : _backend;
+        _miniWin.AddThemeColorOverride("font_color", _lastPwin.HasValue ? WinColor(_lastPwin.Value) : Muted);
+#else
         _miniWin.Text = _lastPwin.HasValue
             ? (zh ? "胜率 " : "Win ") + (_lastPwin.Value * 100).ToString("0.0") + "%"
             : (zh ? "胜率 —" : "Win —");
         _miniWin.AddThemeColorOverride("font_color", _lastPwin.HasValue ? WinColor(_lastPwin.Value) : Muted);
+#endif
     }
 
     public void SetMetrics(double? pwin, double? value, double? hp, double? floors, double? ms)
     {
         bool zh = SpireAdvisor.Decisions.Labels.Chinese;
         _lastPwin = pwin;
+#if FORESTCRAFT
+        _win.Visible = pwin.HasValue;
+        _win.Text = pwin.HasValue ? (_previousEstimate ? (zh ? "上次预估通关率 " : "Last clear estimate ") :
+            (zh ? "预估通关率 " : "Clear estimate ")) + (pwin.Value * 100).ToString("0.0") + "%" : "";
+#else
         _win.Text = pwin.HasValue ? (zh ? "胜率 " : "P(win) ") + (pwin.Value * 100).ToString("0.0") + "%" : (zh ? "胜率 —" : "P(win) —");
+#endif
         _win.AddThemeColorOverride("font_color", pwin.HasValue ? WinColor(pwin.Value) : Muted);
         _value.Text = value.HasValue ? "V " + value.Value.ToString("0.000") : "";
         _hp.Visible = hp.HasValue;

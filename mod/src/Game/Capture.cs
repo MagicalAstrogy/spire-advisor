@@ -42,6 +42,11 @@ public sealed class SelectionPrompt
     public CardPile? Pile;
     public PileType? PileType;
     public AbstractModel? SourceModel;
+#if FORESTCRAFT
+    public AbstractModel? ExplicitSource;
+    public bool DirectEvolution;
+    internal RelicModel? Pickup = SpireAdvisor.Forestcraft.Obs.Selection33.Pickup;
+#endif
     public PlayerChoiceContext? ChoiceContext;
     public ChoiceContextKind ContextKind;
     public IReadOnlyList<CardModel>? GivenCards;
@@ -71,7 +76,7 @@ public sealed class SelectionScope
     public bool Created;
 }
 
-public static class SelectionCapture
+public static partial class SelectionCapture
 {
     private static readonly AsyncLocal<SelectionPrompt?> _current = new AsyncLocal<SelectionPrompt?>();
     private static long _serial;
@@ -200,6 +205,9 @@ public static class SelectionCapture
         if (__state.Created)
         {
             __state.Prompt.Task = __result as Task;
+#if FORESTCRAFT
+            SelectionHistory.Track(__state.Prompt);
+#endif
             if (__state.Prompt.IsOpen)
             {
                 _open.Add(__state.Prompt);
@@ -211,6 +219,9 @@ public static class SelectionCapture
     private static void SetContext(SelectionPrompt p, PlayerChoiceContext? context, AbstractModel? explicitSource)
     {
         p.ChoiceContext = context;
+#if FORESTCRAFT
+        p.ExplicitSource = explicitSource;
+#endif
         p.ContextKind = KindOf(context, p.Player);
         AbstractModel? source = explicitSource ?? context?.LastInvolvedModel;
         if (source == null)

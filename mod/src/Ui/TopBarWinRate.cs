@@ -29,6 +29,7 @@ public sealed class TopBarWinRate : IDisposable
     private double? _pwin;
     private double? _renderedPwin = double.NaN;
     private bool? _renderedZh;
+    private bool _previous;
     private bool _enabled;
 
     public bool Enabled
@@ -53,8 +54,13 @@ public sealed class TopBarWinRate : IDisposable
     }
 
     /// <summary>Updates the displayed win probability (<c>null</c> renders a neutral placeholder <c>--%</c>).</summary>
-    public void SetWinRate(double? pwin)
+    public void SetWinRate(double? pwin, bool previous = false)
     {
+        if (_previous != previous)
+        {
+            _previous = previous;
+            _renderedZh = null;
+        }
         double? clamped = pwin.HasValue && double.IsFinite(pwin.Value)
             ? Math.Clamp(pwin.Value, 0.0, 1.0)
             : null;
@@ -233,7 +239,11 @@ public sealed class TopBarWinRate : IDisposable
         if (_renderedZh != zh)
         {
             _renderedZh = zh;
+#if FORESTCRAFT
+            _prefixLabel.Text = _previous ? (zh ? "上次通关率" : "Last clear") : (zh ? "通关率" : "Clear");
+#else
             _prefixLabel.Text = zh ? "胜率" : "Win";
+#endif
         }
         bool samePwin = (_pwin.HasValue == _renderedPwin.HasValue)
             && (!_pwin.HasValue || (double.IsFinite(_renderedPwin!.Value) && Math.Abs(_pwin.Value - _renderedPwin.Value) < 1e-4));

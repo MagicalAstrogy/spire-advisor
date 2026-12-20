@@ -60,7 +60,11 @@ public static class Assist
             return;
         }
         LegalAction a = d.Actions[index];
+#if FORESTCRAFT
+        string label = ActionLabels.For(d, index);
+#else
         string label = Labels.Of(d, index);
+#endif
         Running = true;
         _ = Run(d.Kind, a, d.Context, label);
     }
@@ -364,6 +368,12 @@ public static class Assist
 
     private static async Task<bool> Perform(DecisionKind kind, LegalAction a, object? context)
     {
+#if FORESTCRAFT
+        // A fusion/evolution highlights the hand card just like PlayCard. Dispatch by
+        // the R3 verb before the ordinary play/use handlers can consume that card.
+        if (a.Payload is CombatOption special && (int)special.Choice.Kind >= 19)
+            return ShadowActions.TryPerform(special);
+#endif
         RunManager rm = RunManager.Instance;
         switch (a.Verb)
         {
@@ -486,6 +496,9 @@ public static class Assist
                 return false;
             }
             screen._proceedButton.ForceClick();
+#if FORESTCRAFT
+            SelectionHistory.Proceeded(screen._rewardsSet);
+#endif
             return true;
         }
         Reward r = a.Source.Reward;
@@ -536,6 +549,9 @@ public static class Assist
         IOverlayScreen? top = NOverlayStack.Instance?.Peek();
         NPlayerHand? hand = NPlayerHand.Instance;
         bool handMode = sel.Kind is CardSelectKind.Hand or CardSelectKind.HandDiscard or CardSelectKind.HandUpgrade;
+#if FORESTCRAFT
+        if (a.Verb == Verb.Cancel && !SelectionRules.IsDeckKind(sel.Kind) && sel.CanSkip) a.Verb = Verb.Skip;
+#endif
         if (handMode && hand?.PeekButton != null && GodotObject.IsInstanceValid(hand.PeekButton) && hand.PeekButton.IsPeeking)
         {
             hand.PeekButton.SetPeeking(false);

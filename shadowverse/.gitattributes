@@ -1,0 +1,4 @@
+Observation/vocab.txt text eol=lf
+Observation/*.txt text eol=lf
+*.cs text eol=lf
+*.py text eol=lf

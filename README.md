@@ -1,5 +1,9 @@
 # SpireAdvisor — Slay the Spire 2 AI Advisor & Auto-Play Mod
 
+> **影之诗 · 妖精 C40 与巫师 v36** 单人玩家请看 [安装、妖精通关率、F9 单步和 F10 自动打](shadowverse/README.md)。这个独立版本在游戏内用纯托管 C# 推理，无需安装 Python、启动服务或开放端口。下文的 SpireNet 模型与服务器配置仅适用于原版。
+>
+> **Shadowverse Forestcraft C40 and Runecraft v36** has a [separate offline build](shadowverse/README.md) with in-process .NET inference, ranked actions, F9 step and F10 auto-play.
+
 > **中文简介**：《杀戮尖塔2》（v0.115.0）游戏内实时 AI 决策顾问与可观赏自动爬塔 Mod（**v1.9.0**）。内置零 Python 自动引导本地推理服务（国内多镜像自动测速与防龟速下载），完整支持最新 `Calc6r6`（`reset_flags=268434203`，34 表，100% 动态兼容 `Calc6r4`）、全 6 角色 1207 专精控制架构（v2.2）与恐惧模式（Dread）开源 [SpireNet](https://github.com/YuuLuo/spirenet) 强化学习模型，支持标准/恐惧模式感知自动选模、恐惧模式结算自动重开、F11 自定义速度模板、单语言界面切换、掌机可点击折叠 HUD 与实时缩放，实时展示动作概率、胜率 P(Win)、顶栏实时胜率、局面估值 V 与游戏画面 Top-K 高亮框，支持单步辅助点击（F9）与可观赏自动爬塔（F10）。默认只读、不改游戏规则与存档。
 >
 > **English Summary**: Real-time AI tactical advisor overlay, native top-bar live win-rate indicator, on-screen Top-K highlights, single-step assist (F9), and watchable auto-play (F10) for **Slay the Spire 2 (v0.115.0)** (**v1.9.0**), backed by an auto-managed pure-Python zero-Python local [SpireNet](https://github.com/YuuLuo/spirenet) inference server with full `Calc6r6` (`reset_flags=268434203`, 100% `Calc6r4` backward compatible), 1207 per-character control modules, & Dread-mode support across all 6 characters, Standard-vs-Dread mode-aware auto model switching, Dread-mode auto-restart, F11 Custom Speed Presets, single-language UI selector, handheld clickable fold/details controls, and live HUD scale / Top-N / Top-P filtering. Strictly fair-play (public screen state only), read-only by default, cross-platform Windows & macOS.

@@ -29,6 +29,7 @@ namespace SpireAdvisor.Decisions;
 // its own bookkeeping (rest successes, treasure page, reward set, card reward screen) is read from the real UI or the
 // run's public history instead.
 
+#if !FORESTCRAFT
 public static class CombatDecision
 {
     private static readonly HookCache s_hooks = new HookCache();
@@ -232,6 +233,8 @@ public static class CombatDecision
         return -1;
     }
 }
+
+#endif
 
 public static class RoomDecisions
 {
